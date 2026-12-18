@@ -8,14 +8,16 @@
 
    Fields:
      kind     'project' | 'work' | 'leadership' | 'award' | 'research'
-     poster   each episode's animated poster lives in posters.js under
-              the same id. Without one, an optional `image` path is used,
-              and otherwise a planet poster is generated using `hue` (0 to 360)
+     poster   each episode's cover lives in posters.js under the same id.
+              Without one, an optional `image` path (a real screenshot) is
+              used, and otherwise an initials cover is made from the title
      plot     array of paragraphs
      points   array of bullet points
      tech     array of tools / stack
      cast     array of { name, role }
-     award    optional award line shown on the episode page
+     award    optional award line (or array of lines) shown on the episode page
+     publication  optional { authors, title, venue, status, short, summary } shown on the
+                  episode page and listed in the Publications section
      soon     true for "coming soon" episodes
    ============================================================ */
 
@@ -52,12 +54,11 @@ window.SERIES = (function () {
     dandelions: {
       kind: 'project',
       title: 'Dandelions',
-      tagline: 'A botanical garden website that won Best Team Project.',
+      tagline: 'A botanical garden website with an e-shop, events and learning modules.',
       dates: '2024',
       org: 'Website Development',
       match: 97,
-      genres: ['Front-End', 'E-Commerce', 'Award Winner'],
-      award: 'Best Team Project for Web Development, presented by NETSOL (2024)',
+      genres: ['Front-End', 'E-Commerce', 'Bootstrap'],
       plot: [
         'A full botanical garden website built to educate and engage: an e-shop, events, a gallery and learning modules about plants.',
         'It was the first project that stopped feeling like coursework and started feeling like something worth being proud of.'
@@ -70,7 +71,7 @@ window.SERIES = (function () {
         'Responsive Bootstrap layout tested across screen sizes'
       ],
       tech: ['HTML', 'CSS', 'Bootstrap', 'JavaScript'],
-      learned: 'Awards follow from caring about the user at every step. That lesson has held for every project since.',
+      learned: 'Good work comes from caring about the user at every step. That lesson has held for every project since.',
       cast: [{ name: 'Manahil Tanweer', role: 'Collaborator' }, { name: 'Hania Atta', role: 'Collaborator' }]
     },
 
@@ -81,8 +82,7 @@ window.SERIES = (function () {
       dates: '2024',
       org: 'Programming Fundamentals',
       match: 95,
-      genres: ['C++', 'Game Dev', 'Award Winner'],
-      award: 'Best Team Project for Programming, presented by NETSOL (2024)',
+      genres: ['C++', 'Game Dev', 'Terminal'],
       plot: [
         'A console application that hosts several single-player games inside one hub. No engines and no libraries, just C++ and a terminal.',
         'The real challenge was structure: how do you organise the code so adding another game does not break the others?'
@@ -100,7 +100,7 @@ window.SERIES = (function () {
     senseai: {
       kind: 'work',
       title: 'sense.ai',
-      subtitle: 'Software Development Intern',
+      subtitle: 'Software Engineering Intern',
       tagline: 'First internship. A real company website, designed and launched.',
       dates: 'Aug to Sep 2024',
       org: 'sense.ai · Remote',
@@ -144,13 +144,13 @@ window.SERIES = (function () {
       kind: 'project',
       title: 'Skinsations',
       subtitle: 'Clinic Database',
-      tagline: 'A database for a real aesthetic clinic.',
+      tagline: 'A MySQL database built for a real aesthetic clinic.',
       dates: 'Oct 2024 to Jan 2025',
       org: 'Database Systems',
       match: 96,
       genres: ['Databases', 'Real Client', 'ERD'],
       plot: [
-        'A relational database designed for a real aesthetic clinic. Requirements came from talking to the clinic about how they actually work: patients, appointments, treatments, billing and stock.'
+        'A MySQL database built for a real aesthetic clinic. Requirements came from talking to the clinic about how they actually work: patients, appointments, treatments, billing and stock.'
       ],
       points: [
         'Patient records and appointment scheduling',
@@ -189,19 +189,19 @@ window.SERIES = (function () {
       title: 'Teaching Assistant',
       subtitle: 'Four university labs',
       tagline: 'When you can teach it, you actually know it.',
-      dates: 'Oct 2024 to Present',
+      dates: 'Oct 2024 to Jun 2026',
       org: 'Beaconhouse National University',
       match: 98,
       hue: 265,
-      genres: ['Teaching', 'Leadership', 'Ongoing'],
+      genres: ['Teaching', 'Leadership', 'Labs'],
       plot: [
-        'I TA four labs at BNU. In every lab I also work with the instructor on planning the material.'
+        'I TA\'d four labs at BNU. In every lab I also worked with the instructor on planning the material.'
       ],
       points: [
-        'Programming Fundamentals Lab: for most students this is their first programming course, so a big part of my role is helping them when they get stuck on their code',
-        'AI Lab: I support students during lab sessions and help prepare the material',
-        'ICT Lab: I help students get comfortable with the basics of computing',
-        'Applied Physics Lab: I guide students through experiments on circuits, semiconductors and logic gates, and grade their lab reports'
+        'Programming Fundamentals Lab: for most students this is their first programming course, so a big part of my role was helping them when they got stuck on their code',
+        'AI Lab: I supported students during lab sessions and helped prepare the material',
+        'ICT Lab: I helped students get comfortable with the basics of computing',
+        'Applied Physics Lab: I guided students through experiments on circuits, semiconductors and logic gates, and graded their lab reports'
       ],
       tech: ['Teaching', 'Python', 'C++', 'Lab planning']
     },
@@ -238,7 +238,7 @@ window.SERIES = (function () {
       genres: ['Game Dev', 'Narrative', 'Cross-Disciplinary'],
       award: 'Award of Excellence, BNU Connect 2025',
       plot: [
-        'A narrative web game built for an art and design student\'s thesis. My job was to turn their story and visual world into something playable without losing what it meant.'
+        'A narrative web game in JavaScript, built for an art and design student\'s thesis. My job was to turn their story and visual world into something playable without losing what it meant.'
       ],
       points: [
         'Story-driven interactions and branching choices',
@@ -257,9 +257,9 @@ window.SERIES = (function () {
       org: 'BNU Office of Research, Innovation & Partnerships',
       match: 97,
       genres: ['Automation', 'Scraping', 'Award Winner'],
-      award: 'Project Showcase 2025 award',
+      award: 'AI Innovation Distinction Award, Project Showcase 2025, presented by Usman Asif, CEO of Devsinc',
       plot: [
-        'An automated grant tracker for BNU\'s Office of Research, Innovation & Partnerships. It scrapes about 280 funding sites so the office doesn\'t have to check them by hand.'
+        'An automated grant tracker for BNU\'s Office of Research, Innovation & Partnerships. It scrapes about 280 funding sites so the office doesn\'t have to check them by hand. It is used at BNU by the research office and by professors.'
       ],
       points: [
         'Scheduled scraping of around 280 funding sites',
@@ -329,17 +329,18 @@ window.SERIES = (function () {
       kind: 'work',
       title: 'APAC Cybersecurity Clinic',
       subtitle: 'Cybersecurity Trainee',
-      tagline: 'Part of the first cohort in Pakistan.',
+      tagline: 'Part of Pakistan\'s first clinic cohort.',
       dates: 'Nov 2025 to May 2026',
       org: 'InnovAtrium, BNU · Lahore',
       match: 99,
       hue: 330,
       genres: ['Cybersecurity', 'Training', 'First Cohort'],
       plot: [
-        'The clinic is run with Google.org, The Asia Foundation and the Global Cyber Alliance. I was part of the first cohort in Pakistan.'
+        'The clinic is run with Google.org, The Asia Foundation and the Global Cyber Alliance. I was part of Pakistan\'s first clinic cohort.'
       ],
       points: [
-        'Went through the train-the-trainer programme, which prepared me to teach foundational cybersecurity to others',
+        'Completed the train-the-trainer programme, which prepared me to teach foundational cybersecurity to others',
+        'Trained 3 SMEs through the clinic',
         'Took part in the Spring 2026 Clinic of Clinics with the Consortium of Cybersecurity Clinics'
       ],
       tech: ['Cybersecurity', 'Train-the-Trainer', 'Security Awareness']
@@ -418,15 +419,19 @@ window.SERIES = (function () {
       match: 98,
       hue: 340,
       genres: ['UX Research', 'Accessibility', 'Social Impact'],
+      award: [
+        'Innovation Award, BNU Apex Annual Student Awards',
+        'Regional round, Zindigi Prize by JS Bank (Dec 2026)'
+      ],
       plot: [
         'A safety, health and legal-help app for women, designed in English and Nastaliq Urdu.',
-        'It is icon-first and voice-guided, so it works for users with low literacy, and it has a 3-second SOS.'
+        'It is icon-first and voice-guided, so it works for users with low literacy, and it has a 3-second SOS. I usability-tested it with 20 people.'
       ],
       points: [
         'Bilingual design in English and Nastaliq Urdu',
         'Icon-first, voice-guided navigation for low-literacy users',
         '3-second SOS',
-        'Shaped through usability testing'
+        'Usability-tested with 20 people'
       ],
       tech: ['Figma', 'Usability Testing']
     },
@@ -440,7 +445,7 @@ window.SERIES = (function () {
       match: 99,
       genres: ['Blockchain', 'Security', 'CTF'],
       plot: [
-        'A fully on-chain CTF puzzle game on Ethereum (Sepolia). Players solve puzzles, and the first to finish wins 80% of the prize pool.',
+        'A fully on-chain CTF puzzle game on Ethereum Sepolia, built with Solidity and React. I was one of the developers. Players solve puzzles, and the first to finish wins 80% of the prize pool.',
         'I paid close attention to contract security, using reentrancy guards and keccak256-hashed answers.'
       ],
       points: [
@@ -458,19 +463,20 @@ window.SERIES = (function () {
       kind: 'leadership',
       title: 'Head of Neural Nova',
       subtitle: 'BTECH Fest 2026',
-      tagline: '30 teams. 15+ universities. BNU\'s first tech fest.',
+      tagline: '30 teams. 15+ universities. The most registrations of all 9 categories.',
       dates: '2026',
       org: 'BTECH Fest, BNU',
       match: 97,
       hue: 280,
       genres: ['Leadership', 'AI/ML', 'Events'],
       plot: [
-        'I was Head of Neural Nova, the AI/ML category at BTECH Fest 2026, BNU\'s first tech fest, with 30 teams from more than 15 universities.',
+        'I was Head of Neural Nova, the AI/ML category at BTECH Fest 2026, BNU\'s first tech fest, with 30 teams from 15+ universities. It had the most registrations of all 9 categories.',
         'I was also a team head in the BTECH Fest Secretariat.'
       ],
       points: [
         'Ran the AI/ML category from planning through to judging',
-        '30 teams from more than 15 universities',
+        '30 teams from 15+ universities',
+        'The most registrations of all 9 categories',
         'Team head, BTECH Fest Secretariat'
       ],
       tech: ['Leadership', 'Event Management', 'AI/ML']
@@ -501,17 +507,17 @@ window.SERIES = (function () {
     innovatrium: {
       kind: 'work',
       title: 'InnovAtrium',
-      subtitle: 'Software Engineering Intern',
+      subtitle: 'Full Stack Development Intern',
       tagline: 'Building the systems the university runs on.',
-      dates: 'Jun to Aug 2026',
+      dates: 'Jul to Aug 2026',
       org: 'InnovAtrium, BNU · Lahore',
       match: 98,
-      genres: ['Internship', 'ERP', 'Laravel'],
+      genres: ['Internship', 'Full Stack', 'Laravel'],
       plot: [
-        'InnovAtrium is BNU\'s innovation office. Over the summer I worked on the systems the university runs on.'
+        'InnovAtrium is BNU\'s innovation office. Over the summer I built BNU\'s Scholarship Management System end to end for the scholarship committee, using Laravel, PHP and Oracle.'
       ],
       points: [
-        'Built parts of the university\'s ERP systems, including a Scholarship Management System',
+        'Built BNU\'s Scholarship Management System end to end for the scholarship committee',
         'Designed and built the InnovAtrium website'
       ],
       tech: ['Laravel', 'PHP', 'Oracle Database']
@@ -531,12 +537,12 @@ window.SERIES = (function () {
         'Axionox is an AI automation and marketing agency. I look after quality assurance and project management.'
       ],
       points: [
-        'Test the software and automations we deliver to clients before they go live',
-        'Manage projects from planning through delivery, and keep the team and clients on the same page',
+        'Tested 8+ client projects across web apps, AI agents, chatbots and APIs before they went live',
+        'Lead a team of 3, and manage projects from planning through delivery so the team and clients stay on the same page',
         'Test and manage client workflows in GoHighLevel and Make.com',
         'Built the Axionox website'
       ],
-      tech: ['GoHighLevel', 'Make.com', 'QA', 'Project Management']
+      tech: ['GoHighLevel', 'Make.com', 'n8n', 'monday.com', 'QA', 'Project Management']
     },
 
     thesis: {
@@ -544,11 +550,20 @@ window.SERIES = (function () {
       soon: true,
       title: 'Event-Driven Selective Scanning',
       subtitle: 'Final-year thesis',
-      tagline: 'Making always-on heart monitoring cheaper to run.',
+      tagline: 'Efficient machine learning for continuous ECG monitoring.',
       dates: '2026 to 2027',
       org: 'Supervised by Dr. Muhammad Ali',
       match: 99,
       genres: ['Machine Learning', 'ECG', 'Healthcare'],
+      award: 'Fast Cables Sustainability Award (2026)',
+      publication: {
+        authors: 'Hania Atta, Manahil Tanweer, Menahil Fatima, Muhammad Ali, Faizad Ullah, Usman Nazir',
+        title: 'Event-Driven Selective Scanning: An Architectural Approach for Compute-Aware ML Inference in Continuous ECG Monitoring',
+        venue: 'Accepted at SE4ALL (International Workshop on Software Engineering and AI for All), ICSE 2027',
+        status: 'Accepted',
+        short: 'SE4ALL, ICSE 2027',
+        summary: 'Part of my final-year thesis on making continuous ECG monitoring more efficient, so models don\'t waste computation and can run on always-on, low-power devices.'
+      },
       plot: [
         'Hospital monitors and wearable heart recorders run machine learning on ECG signals around the clock. My thesis looks at making that kind of continuous monitoring more efficient, so models don\'t waste computation and can run on always-on, low-power devices.',
         'Alongside the research, I\'m building it into a tool for cardiologists in Pakistan.',
@@ -572,7 +587,7 @@ window.SERIES = (function () {
     },
     {
       n: 2, title: 'The C++ Arc', period: 'Spring to Summer 2024',
-      desc: 'Two NETSOL team awards and a first internship.',
+      desc: 'Games in C++, a botanical garden website and a first internship.',
       episodes: ['gaminghub', 'dandelions', 'senseai']
     },
     {
@@ -599,7 +614,7 @@ window.SERIES = (function () {
       n: 7, title: 'Now Streaming', period: 'Fall 2026 onwards', live: true,
       desc: 'Full time at Axionox, and a thesis on making heart monitoring more efficient.',
       episodes: ['axionox', 'thesis'],
-      finale: { label: 'Series finale', title: 'Graduation', when: 'Jul 2027' }
+      finale: { label: 'Series finale', title: 'Graduation', when: 'Jun 2027' }
     }
   ];
 

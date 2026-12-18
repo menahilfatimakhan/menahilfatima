@@ -76,7 +76,8 @@
       const sy = window.scrollY || 0;
       const time = t / 1000;
       mx += (tmx - mx) * 0.04; my += (tmy - my) * 0.04;
-      const fade = warp ? clamp(1 - warp.k * 2.2) : 1;
+      // Stars dim as the jump starts and settle back in as it ends
+      const fade = warp ? (warp.k < 0.7 ? clamp(1 - warp.k * 2.2) : clamp((warp.k - 0.7) / 0.3)) : 1;
       const span = H * 1.2;
 
       for (let i = 0; i < stars.length; i++) {
@@ -263,36 +264,30 @@
   /* ==========================================================
      RENDER: posters, cards, seasons, billboard
      ========================================================== */
-  const hueOf = ep => (typeof ep.hue === 'number' ? ep.hue : Array.from(ep.id).reduce((a, c) => a + c.charCodeAt(0) * 7, 0) % 360);
+  const hueOf = ep => {
+    const cover = window.POSTERS && window.POSTERS.hue(ep.id);
+    if (typeof cover === 'number') return cover;
+    return typeof ep.hue === 'number' ? ep.hue : Array.from(ep.id).reduce((a, c) => a + c.charCodeAt(0) * 7, 0) % 360;
+  };
   const seasonOf = ep => SEASONS.find(s => s.n === ep.season);
 
-  // Animated scene from posters.js; falls back to an image, then a generated planet
-  // mode: 'tall' | 'thumb' | 'banner' (banner = wide art plus a tall version for phones)
+  // Cover from posters.js; an episode with a screenshot (`image`) uses that instead,
+  // and one with neither gets an initials cover from the same system
+  // mode: 'tall' | 'thumb' | 'banner' (wide art plus a tall version for phones)
+  //       | 'hero' (wide art plus the focal-band crop, for the episode page header on phones)
   function posterHTML(ep, mode = 'tall') {
-    if (window.POSTERS && window.POSTERS.has(ep.id)) {
-      if (mode === 'banner') return window.POSTERS.render(ep.id, 'wide') + window.POSTERS.render(ep.id, 'tall');
-      return window.POSTERS.render(ep.id, mode);
+    if (ep.image && !(window.POSTERS && window.POSTERS.has(ep.id))) {
+      return `<img src="${esc(ep.image)}" alt="" loading="lazy" decoding="async">`;
     }
-    return ep.image
-      ? `<img src="${esc(ep.image)}" alt="" loading="lazy" decoding="async">`
-      : `<span class="poster-gen" style="--h:${hueOf(ep)}"><span class="pg-planet"></span><span class="pg-ring"></span></span>`;
+    if (!window.POSTERS) return '';
+    if (mode === 'banner') return window.POSTERS.render(ep.id, 'wide', ep.title) + window.POSTERS.render(ep.id, 'tall', ep.title);
+    if (mode === 'hero') return window.POSTERS.render(ep.id, 'wide', ep.title) + window.POSTERS.render(ep.id, 'thumb', ep.title);
+    return window.POSTERS.render(ep.id, mode, ep.title);
   }
 
-  /* Poster motion is kept calm: every scene plays at about two-thirds speed, and only while on screen */
-  const CALM_RATE = 0.65;
-  const animsOf = svg => (svg.getAnimations ? svg.getAnimations({ subtree: true }) : []);
-
-  function calmScene(svg) {
-    if (svg._calm) return;
-    svg._calm = true;
-    animsOf(svg).forEach(a => { a.playbackRate = CALM_RATE; });
-  }
-
+  /* Covers and certification emblems are still; .is-live only marks the ones on screen */
   const sceneIO = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      e.target.classList.toggle('is-live', e.isIntersecting);
-      if (e.isIntersecting) calmScene(e.target);
-    });
+    entries.forEach(e => e.target.classList.toggle('is-live', e.isIntersecting));
   }, { rootMargin: '100px' }) : null;
 
   function watchScenes(root) {
@@ -388,7 +383,8 @@
           <p class="bb-meta" data-reveal style="--d:3">
             <span class="match">${ep.match}% Match</span><span>${esc(ep.dates)}</span><span class="badge-box">${esc(ep.label)}</span>
           </p>
-          <p class="bb-desc" data-reveal style="--d:4">${esc(ep.plot[0])}</p>
+          <p class="bb-desc" data-reveal style="--d:4">${esc(ep.tagline)}</p>
+          ${ep.publication ? `<p class="bb-note" data-reveal style="--d:4"><svg class="ic"><use href="#i-book"/></svg><span>Paper accepted at ${esc(ep.publication.short || ep.publication.venue)}</span></p>` : ''}
           <div class="bb-actions" data-reveal style="--d:5">
             <button class="btn btn-white" data-open="${ep.id}"><svg class="ic ic-fill"><use href="#i-play"/></svg><span>${ep.soon ? 'Watch trailer' : 'Play'}</span></button>
             <button class="btn btn-ghost" data-open="${ep.id}"><svg class="ic"><use href="#i-info"/></svg><span>More info</span></button>
@@ -426,7 +422,7 @@
       return `
         <button class="m-close" data-close aria-label="Close episode"><svg class="ic"><use href="#i-x"/></svg></button>
         <div class="m-hero" style="--h:${hueOf(ep)}">
-          ${posterHTML(ep, 'banner')}
+          ${posterHTML(ep, 'hero')}
           <div class="m-hero-shade"></div>
           <div class="m-hero-content">
             <p class="bb-series"><img src="assets/images/logo/mf-mark.svg" alt="" class="mf-logo"> ${esc(kind.toUpperCase())}</p>
@@ -452,7 +448,7 @@
               </div>
               <p class="m-tagline">${esc(ep.tagline)}</p>
               <div class="m-plot" id="mPlot">${ep.plot.map(p => `<p>${esc(p)}</p>`).join('')}</div>
-              ${ep.award ? `<div class="m-award"><svg class="ic"><use href="#i-trophy"/></svg><span>${esc(ep.award)}</span></div>` : ''}
+              ${[].concat(ep.award || []).map(a => `<div class="m-award"><svg class="ic"><use href="#i-trophy"/></svg><span>${esc(a)}</span></div>`).join('')}
             </div>
             <div class="m-side">
               ${ep.org ? `<p><span>Where: </span><b>${esc(ep.org)}</b></p>` : ''}
@@ -466,6 +462,13 @@
           <div class="m-section">
             <h3>${ep.kind === 'work' || ep.kind === 'leadership' ? 'What I did' : 'Key points'}</h3>
             <ol class="m-points">${ep.points.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+          </div>` : ''}
+
+          ${ep.publication ? `
+          <div class="m-section">
+            <h3>Publication</h3>
+            <p class="m-pub">${esc(ep.publication.authors).replace('Menahil Fatima', '<b>Menahil Fatima</b>')}.
+              “${esc(ep.publication.title)}.” <em>${esc(ep.publication.venue)}.</em></p>
           </div>` : ''}
 
           ${ep.tech && ep.tech.length ? `
@@ -614,15 +617,16 @@
       landing.setAttribute('aria-hidden', 'true');
       if (!instant) {
         app.classList.add('is-entering');
-        setTimeout(() => app.classList.remove('is-entering'), 1200);
+        setTimeout(() => app.classList.remove('is-entering'), 750);
       }
       if (!location.hash || location.hash === '#') window.scrollTo(0, 0);
       requestAnimationFrame(() => { onScroll(); $$('.row').forEach(r => r._update && r._update()); });
     };
     if (instant || reduceMotion) { show(); return; }
+    // Short time-travel jump: the warp peaks while the landing fades, then the portfolio arrives
     landing.classList.add('is-leaving');
-    Starfield.warp(1400);
-    setTimeout(show, 950);
+    Starfield.warp(850);
+    setTimeout(show, 480);
   }
 
   function backToLanding() {
@@ -871,11 +875,49 @@
   }, { passive: true });
 
   /* ==========================================================
+     PUBLICATIONS (built from episodes that carry a publication)
+     ========================================================== */
+  function renderPublications() {
+    const list = $('#pubList');
+    if (!list) return;
+    const eps = Object.values(EPISODES).filter(ep => ep.publication);
+    if (!eps.length) { list.closest('section').hidden = true; return; }
+    list.innerHTML = eps.map((ep, i) => {
+      const p = ep.publication;
+      const facts = [
+        ep.dates ? ['Thesis', ep.dates] : null,
+        ep.org && /^Supervised by /.test(ep.org) ? ['Supervisor', ep.org.replace(/^Supervised by /, '')] : null,
+        ep.award ? ['Project award', [].concat(ep.award).join(', ')] : null
+      ].filter(Boolean);
+      return `
+      <article class="pub glass spot" data-reveal style="--d:${i}">
+        <div class="pub-main">
+          <header>
+            <span class="pub-status"><svg class="ic"><use href="#i-book"/></svg>${esc(p.status || 'Paper')}</span>
+            ${p.short ? `<span class="pub-venue-short">${esc(p.short)}</span>` : ''}
+          </header>
+          <h3>${esc(p.title)}</h3>
+          <p class="pub-authors">${esc(p.authors).replace('Menahil Fatima', '<b>Menahil Fatima</b>')}</p>
+          <p class="pub-venue">${esc(p.venue)}</p>
+          ${p.summary ? `<p class="pub-summary">${esc(p.summary)}</p>` : ''}
+          ${facts.length ? `<dl class="pub-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+          <footer>
+            ${ep.genres && ep.genres.length ? `<div class="chips">${ep.genres.map(g => `<span>${esc(g)}</span>`).join('')}</div>` : ''}
+            <button class="link-btn" data-open="${esc(ep.id)}">About the project <svg class="ic"><use href="#i-arrow"/></svg></button>
+          </footer>
+        </div>
+        <div class="pub-art" aria-hidden="true">${posterHTML(ep, 'thumb')}</div>
+      </article>`;
+    }).join('');
+  }
+
+  /* ==========================================================
      BOOT
      ========================================================== */
   function init() {
     renderFeatured();
     renderSeasons();
+    renderPublications();
     // Small animated emblems (e.g. certifications) declared in the HTML
     $$('[data-poster]').forEach(el => {
       el.innerHTML = window.POSTERS ? window.POSTERS.render(el.dataset.poster, 'emblem') : '';
@@ -889,7 +931,7 @@
     if (ln) {
       requestAnimationFrame(() => ln.classList.add('is-in'));
       const chars = $$('.ch', ln).length;
-      setTimeout(() => ln.classList.add('is-shiny'), reduceMotion ? 0 : 900 + chars * 26 + 1100);
+      setTimeout(() => ln.classList.add('is-shiny'), reduceMotion ? 0 : 550 + chars * 20 + 850);
     }
 
     // Deep link (e.g. #seasons or #ep-cipherchain) skips the profile picker

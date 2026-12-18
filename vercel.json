@@ -3,7 +3,12 @@
   "redirects": [
     {
       "source": "/public/menahil-cv.pdf",
-      "destination": "/assets/cv/menahil-cv.pdf",
+      "destination": "/assets/cv/menahilfatima-cv.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/assets/cv/menahil-cv.pdf",
+      "destination": "/assets/cv/menahilfatima-cv.pdf",
       "permanent": true
     }
   ]
